@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marcator">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>Multiverse Orchestra – Marcator Instrumente</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1f232c; --border:#2c313c; --border2:#3a4150;
+    --text:#eef0f4; --text2:#aab1bf; --text3:#7c8494;
+    --rapid:#4f8cff; --lent:#3ecf8e; --accent:#f5a524; --cadru:#9b8cff;
+    --held:#ffd166; --playhead:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px}
+  body{padding:14px 12px 40px;padding-top:calc(14px + env(safe-area-inset-top))}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:21px;margin:0 0 4px}
+  .sub{color:var(--text2);font-size:14px;margin:0 0 14px;line-height:1.4}
+  section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+  .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  h2{font-size:17px;margin:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,.filebtn{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border2);
+    border-radius:10px;padding:9px 13px;cursor:pointer;min-height:40px}
+  button:disabled{opacity:.4;cursor:default}
+  button.primary,.filebtn.primary{background:#2b5fd9;border-color:#3d72f0;font-weight:600}
+  button.small{padding:5px 9px;min-height:32px;font-size:14px}
+  button.danger{color:#ff8a8a}
+  .seg{display:inline-flex;border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:transparent;padding:8px 11px}
+  .seg button.on{background:#2b5fd9;color:#fff;font-weight:600}
+  label.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text2)}
+  input[type=number],input[type=text]{font:inherit;font-size:16px;color:var(--text);background:var(--panel2);
+    border:1px solid var(--border2);border-radius:8px;padding:8px 10px;width:100%}
+  .status{font-size:13px;padding:4px 9px;border-radius:999px;background:#2a2f3a;color:var(--text2)}
+  .status.on{background:#1d4d35;color:#8ff0bd}
+  .clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:600}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .track{position:relative;width:100%;height:60px;background:var(--panel2);border:1px solid var(--border2);
+    border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+  .overview{position:relative;width:100%;height:22px;background:var(--panel2);border:1px solid var(--border);
+    border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;margin-top:6px}
+  .ticks{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--text3);
+    font-family:ui-monospace,Menlo,Consolas,monospace}
+  .hint{color:var(--text2);font-size:14px;line-height:1.4;margin:10px 0 0}
+  .pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .pad{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;
+    padding:14px;min-height:86px;border-radius:14px;border:2px solid var(--border2);background:var(--panel2);
+    text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .pad.held{border-color:var(--held);background:#2d2a1c}
+  .pad .top{display:flex;width:100%;justify-content:space-between;align-items:center;pointer-events:none}
+  .pad .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:15px;pointer-events:none}
+  .pad .key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--text3);pointer-events:none}
+  .pad .lbl{font-weight:600;font-size:15px;pointer-events:none}
+  .pad .st{font-size:12px;color:var(--text3);pointer-events:none}
+  .pad.held .st{color:var(--held)}
+  .editrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;border:1px solid var(--border);
+    border-radius:10px;background:var(--panel2);margin-bottom:8px}
+  textarea{width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;
+    color:var(--text);background:#0b0d11;border:1px solid var(--border2);border-radius:10px;padding:10px;
+    white-space:pre;resize:vertical}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left}
+  th{color:var(--text2);font-weight:600}
+  td.act{text-align:right;white-space:nowrap}
+  .callout{background:#14243f;border:1px solid #24467f;border-radius:10px;padding:10px 12px;font-size:14px;
+    color:#cfe0ff;margin-bottom:10px;line-height:1.4}
+  .msg{font-size:13px;color:var(--lent);min-height:18px}
+  .c-rapid{color:var(--rapid)} .c-lent{color:var(--lent)} .c-accent{color:var(--accent)} .c-cadru{color:var(--cadru)}
+  .filepick{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;
+    font:inherit;color:var(--text);border-radius:10px;padding:9px 13px;min-height:40px;cursor:pointer}
+  .filepick.primary{background:#2b5fd9;border:1px solid #3d72f0;font-weight:600}
+  .filepick.small{padding:5px 9px;min-height:32px;font-size:14px;background:var(--panel2);border:1px solid var(--border2)}
+  .filepick input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px;z-index:2}
+  .filepick span{pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Multiverse Orchestra – Marcator Instrumente</h1>
+  <p class="sub">Încarci orice melodie, asculți și <b>ții apăsat</b> pe instrumentele care se aud. Pagina notează automat intervalele,
+     cu compensare pentru timpul tău de reacție, și scoate ghidul (cue sheet) în formatul pe care îl citesc scripturile de montaj.</p>
+
+  <!-- 1 -->
+  <section>
+    <div class="sec-head"><h2>1. Melodie și control</h2></div>
+    <div class="row">
+      <label class="filepick primary" for="file"><span id="btnLoad">Încarcă melodie (MP3 / M4A / WAV)</span><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" aria-label="Încarcă melodie"></label>
+      <button id="btnRestart" disabled>De la început</button>
+      <button id="btnPlay" disabled>Play</button>
+      <button id="btnStop" disabled>Stop</button>
+      <button id="btnBack" disabled>-5s</button>
+      <button id="btnFwd" disabled>+5s</button>
+      <div class="seg" id="rateSeg">
+        <button data-v="0.75">0.75×</button><button data-v="1" class="on">1×</button><button data-v="1.25">1.25×</button>
+      </div>
+    </div>
+    <audio id="audio" preload="auto" style="display:none"></audio>
+
+    <div class="row" style="margin-top:12px;align-items:flex-end;gap:16px">
+      <label class="fld" style="min-width:200px;flex:1 1 200px">Compensare timp de reacție (ms)
+        <input id="reaction" type="number" min="0" max="2000" step="50" value="400" placeholder="400">
+      </label>
+      <div class="row" style="padding-bottom:6px">
+        <span id="status" class="status">Fără melodie</span>
+        <span class="clock"><span id="cur">0:00.0</span> / <span id="dur">0:00.0</span></span>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <span id="zoomLabel" style="font-size:13px;color:var(--text2)">Zoom</span>
+        <div class="seg" id="zoomSeg">
+          <button data-v="zoom10">Zoom 10s</button><button data-v="zoom20" class="on">Zoom 20s</button>
+          <button data-v="zoom45">Zoom 45s</button><button data-v="all">Toată piesa</button>
+        </div>
+      </div>
+      <div id="timeline" class="track"></div>
+      <div id="ticks" class="ticks"></div>
+      <div style="margin-top:10px">
+        <span style="font-size:12px;color:var(--text3)">Bară completă (glisează ca pe YouTube oriunde în piesă):</span>
+        <div id="overview" class="overview"></div>
+      </div>
+      <p class="hint" id="fileHint">Încarcă mai întâi un fișier audio de pe calculator sau telefon. Pe calculator poți folosi și tastele Space (play/stop) și săgețile stânga/dreapta (±3s).</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <div class="sec-head">
+      <h2>2. Instrumente (ține apăsat cât se aude)</h2>
+      <button id="btnEdit" class="small">Editează butoanele</button>
+    </div>
+    <div id="pads" class="pads"></div>
+    <div id="editor" style="display:none"></div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <div class="sec-head">
+      <h2 id="guideHead">3. Ghidul înregistrat (0 marcaje)</h2>
+      <div class="row">
+        <div class="seg" id="fmtSeg">
+          <button data-v="compact" class="on">Compact</button><button data-v="detailed">Detaliat</button>
+        </div>
+        <button id="btnUndo" class="small" disabled>Undo (ultimul marcaj)</button>
+        <button id="btnClear" class="small danger" disabled>Golește tot</button>
+      </div>
+    </div>
+    <div class="callout"><b>Cum trimiți ghidul:</b> apasă „Copiază” și lipește textul în chat-ul cu botul, sau „Descarcă cues.txt”.
+      Botul îl pune în <span class="mono">cues.txt</span>. Compensarea de reacție este deja aplicată – nu se mai scade încă o dată.</div>
+    <textarea id="export" readonly spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="btnCopy" class="primary">Copiază</button>
+      <button id="btnDownload">Descarcă cues.txt</button>
+      <label class="filepick small" for="importFile"><span>Importă un ghid existent…</span><input id="importFile" type="file" accept=".txt,text/plain" aria-label="Importă un ghid existent"></label>
+      <span id="msg" class="msg"></span>
+    </div>
+    <table id="cueTable" style="display:none">
+      <thead><tr><th>Interval</th><th>Cod</th><th>Instrument</th><th class="act">Acțiuni</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULT_BUTTONS = [
+    { id: "vr", code: "vr", label: "Vioară rapidă", style: "rapid", keyHint: "1" },
+    { id: "vl", code: "vl", label: "Vioară lentă", style: "lent", keyHint: "2" },
+    { id: "tr", code: "tr", label: "Trompete rapide (+trombon/corn)", style: "rapid", keyHint: "3" },
+    { id: "tl", code: "tl", label: "Trompete lente (+trombon/corn)", style: "lent", keyHint: "4" },
+    { id: "cr", code: "cr", label: "Violoncel rapid", style: "rapid", keyHint: "5" },
+    { id: "cl", code: "cl", label: "Violoncel lent", style: "lent", keyHint: "6" },
+    { id: "t",  code: "t",  label: "Tobe / Timpani", style: "accent", keyHint: "7" },
+    { id: "ts", code: "ts", label: "Cinele (explozie)", style: "accent", keyHint: "8" },
+    { id: "to", code: "to", label: "Toată orchestra", style: "cadru", keyHint: "q" },
+    { id: "s",  code: "s",  label: "Sală / Public", style: "cadru", keyHint: "w" }
+  ];
+  var COLORS = { rapid: "#4f8cff", lent: "#3ecf8e", accent: "#f5a524", cadru: "#9b8cff" };
+  var LS_KEY = "mo_marcator_v1";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var audio = $("audio");
+
+  var state = {
+    audioUrl: "", fileName: "", isPlaying: false, currentTime: 0, duration: 0,
+    playbackRate: "1", reactionMs: "400",
+    buttons: JSON.parse(JSON.stringify(DEFAULT_BUTTONS)),
+    editingButtons: false,
+    cues: [],            // {id, code, label, start, end, seq}
+    undoStack: [],       // history of cue arrays (for undo)
+    activeHolds: {},     // btnId -> {code,label,rawStart}
+    exportFormat: "compact", zoomMode: "zoom20", isScrubbing: false,
+    seq: 0
+  };
+
+  function makeId() { return Date.now() + "-" + Math.random().toString(36).slice(2, 7); }
+
+  // ---------- time formatting (identical to the Canvas page) ----------
+  function formatTime(sec) {
+    var clamped = Math.max(0, sec);
+    var mins = Math.floor(clamped / 60);
+    var rem = clamped - mins * 60;
+    var whole = Math.floor(rem);
+    var tenths = Math.floor((rem - whole) * 10);
+    return mins + ":" + (whole < 10 ? "0" : "") + whole + "." + tenths;
+  }
+  function formatShortTime(sec) {
+    var clamped = Math.max(0, sec);
+    var mins = Math.floor(clamped / 60);
+    var rem = clamped - mins * 60;
+    var whole = Math.floor(rem);
+    var tenths = Math.round((rem - whole) * 10);
+    if (tenths === 10) {
+      var next = whole + 1;
+      if (next === 60) return (mins + 1) + ":00.0";
+      return mins + ":" + (next < 10 ? "0" : "") + next + ".0";
+    }
+    return mins + ":" + (whole < 10 ? "0" : "") + whole + "." + tenths;
+  }
+  function parseTc(s) {
+    var p = s.trim().split(":");
+    if (p.length === 2) return parseInt(p[0], 10) * 60 + parseFloat(p[1]);
+    if (p.length === 3) return parseInt(p[0], 10) * 3600 + parseInt(p[1], 10) * 60 + parseFloat(p[2]);
+    return parseFloat(s);
+  }
+  function reactionSec() {
+    var p = Number(state.reactionMs);
+    if (isNaN(p) || p < 0) return 0;
+    return Math.min(2000, p) / 1000;
+  }
+  function styleColor(st) { return COLORS[st] || COLORS.cadru; }
+  function btnFor(code) { for (var i = 0; i < state.buttons.length; i++) if (state.buttons[i].code === code) return state.buttons[i]; return null; }
+
+  // ---------- persistence (markers survive a page reload on iPhone) ----------
+  function save() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ cues: state.cues, buttons: state.buttons, reactionMs: state.reactionMs,
+        exportFormat: state.exportFormat, fileName: state.fileName, seq: state.seq }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (!d) return;
+      if (Array.isArray(d.cues)) state.cues = d.cues;
+      if (Array.isArray(d.buttons) && d.buttons.length) state.buttons = d.buttons;
+      if (d.reactionMs !== undefined) state.reactionMs = String(d.reactionMs);
+      if (d.exportFormat) state.exportFormat = d.exportFormat;
+      if (d.fileName) state.fileName = d.fileName;
+      state.seq = d.seq || state.cues.length;
+    } catch (e) {}
+  }
+  function snapshot() {
+    state.undoStack.push(JSON.stringify(state.cues));
+    if (state.undoStack.length > 50) state.undoStack.shift();
+  }
+
+  // ---------- audio ----------
+  function hasAudio() { return !!state.audioUrl; }
+  function togglePlay() {
+    if (!hasAudio()) return;
+    if (audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+    else audio.pause();
+  }
+  function seekTo(sec) {
+    if (!hasAudio()) return;
+    var maxT = audio.duration && !isNaN(audio.duration) ? audio.duration : 9999;
+    var next = Math.max(0, Math.min(maxT, sec));
+    try { audio.currentTime = next; } catch (e) {}
+    state.currentTime = next;
+    renderTime(); renderTimeline();
+  }
+  function seekBy(d) { seekTo((audio.currentTime || 0) + d); }
+
+  $("file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+    state.audioUrl = URL.createObjectURL(f);
+    state.fileName = f.name;
+    audio.src = state.audioUrl;
+    state.isPlaying = false; state.currentTime = 0; state.duration = 0; state.activeHolds = {};
+    renderAll();
+  });
+  $("btnPlay").addEventListener("click", function () { if (hasAudio() && audio.paused) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } });
+  $("btnStop").addEventListener("click", function () { if (hasAudio()) audio.pause(); });
+  $("btnRestart").addEventListener("click", function () { seekTo(0); });
+  $("btnBack").addEventListener("click", function () { seekBy(-5); });
+  $("btnFwd").addEventListener("click", function () { seekBy(5); });
+  audio.addEventListener("loadedmetadata", function () { if (!isNaN(audio.duration) && audio.duration > 0) { state.duration = audio.duration; renderAll(); } });
+  audio.addEventListener("durationchange", function () { if (!isNaN(audio.duration) && audio.duration > 0) { state.duration = audio.duration; renderAll(); } });
+  audio.addEventListener("play", function () { state.isPlaying = true; renderControls(); tick(); });
+  audio.addEventListener("pause", function () { state.isPlaying = false; renderControls(); renderTime(); });
+  audio.addEventListener("ended", function () { endAllHolds(); state.isPlaying = false; renderControls(); });
+  audio.addEventListener("seeked", function () { state.currentTime = audio.currentTime || 0; renderTime(); renderTimeline(); });
+
+  var raf = 0;
+  function tick() {
+    if (raf) cancelAnimationFrame(raf);
+    var loop = function () {
+      state.currentTime = audio.currentTime || 0;
+      if (!isNaN(audio.duration) && audio.duration > 0) state.duration = audio.duration;
+      renderTime(); renderTimeline();
+      if (!audio.paused) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  $("reaction").addEventListener("input", function (e) { state.reactionMs = e.target.value; save(); renderExport(); renderHint(); });
+
+  function segHandler(id, setter) {
+    var seg = $(id);
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      setter(b.getAttribute("data-v"));
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
+    });
+  }
+  segHandler("rateSeg", function (v) { state.playbackRate = v; audio.playbackRate = Number(v) || 1; });
+  segHandler("zoomSeg", function (v) { state.zoomMode = v; renderTimeline(); });
+  segHandler("fmtSeg", function (v) { state.exportFormat = v; save(); renderExport(); });
+
+  // ---------- holds (press & hold = one cue) ----------
+  function startHold(btn) {
+    var now = hasAudio() ? (audio.currentTime || 0) : state.currentTime;
+    if (state.activeHolds[btn.id]) return;
+    state.activeHolds[btn.id] = { code: btn.code, label: btn.label, rawStart: now };
+    renderPads(); renderTimeline();
+  }
+  function endHold(btnId) {
+    var entry = state.activeHolds[btnId];
+    if (!entry) return;
+    delete state.activeHolds[btnId];
+    var now = hasAudio() ? (audio.currentTime || 0) : state.currentTime;
+    var r = reactionSec();
+    var adjStart = Math.max(0, entry.rawStart - r);
+    var adjEnd = Math.max(adjStart + 0.2, now - r);
+    snapshot();
+    state.seq += 1;
+    state.cues.push({ id: makeId(), code: entry.code, label: entry.label,
+      start: Number(adjStart.toFixed(2)), end: Number(adjEnd.toFixed(2)), seq: state.seq });
+    state.cues.sort(function (a, b) { return a.start - b.start; });
+    save();
+    renderPads(); renderGuide(); renderTimeline();
+  }
+  function endAllHolds() { Object.keys(state.activeHolds).forEach(endHold); }
+  ["pointerup", "pointercancel", "touchend", "touchcancel", "blur"].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (Object.keys(state.activeHolds).length) endAllHolds(); });
+  });
+
+  // keyboard shortcuts (desktop)
+  window.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    if (e.code === "Space") { e.preventDefault(); togglePlay(); return; }
+    if (e.code === "ArrowLeft") { e.preventDefault(); seekBy(-3); return; }
+    if (e.code === "ArrowRight") { e.preventDefault(); seekBy(3); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+    if (e.repeat) return;
+    var key = (e.key || "").toLowerCase();
+    var m = state.buttons.filter(function (b) { return (b.keyHint || "").toLowerCase() === key; })[0];
+    if (m) { e.preventDefault(); startHold(m); }
+  });
+  window.addEventListener("keyup", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    var key = (e.key || "").toLowerCase();
+    var m = state.buttons.filter(function (b) { return (b.keyHint || "").toLowerCase() === key; })[0];
+    if (m) endHold(m.id);
+  });
+
+  // ---------- timeline ----------
+  function viewWindow() {
+    var duration = state.duration, currentTime = state.currentTime;
+    if (duration <= 0) return { start: 0, end: 1 };
+    if (state.zoomMode === "all") return { start: 0, end: duration };
+    var span = state.zoomMode === "zoom10" ? 10 : state.zoomMode === "zoom20" ? 20 : 45;
+    if (duration <= span) return { start: 0, end: duration };
+    var half = span * 0.35, start = currentTime - half, end = start + span;
+    if (start < 0) { start = 0; end = span; }
+    else if (end > duration) { end = duration; start = Math.max(0, duration - span); }
+    return { start: start, end: end };
+  }
+  var timeline = $("timeline"), overview = $("overview");
+  timeline.addEventListener("pointerdown", function (e) {
+    if (!hasAudio() || state.duration <= 0) return;
+    e.preventDefault();
+    try { timeline.setPointerCapture(e.pointerId); } catch (x) {}
+    state.isScrubbing = true;
+    var vw = viewWindow(), rect = timeline.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekTo(vw.start + ratio * Math.max(0.1, vw.end - vw.start));
+  });
+  timeline.addEventListener("pointermove", function (e) {
+    if (!state.isScrubbing) return;
+    var vw = viewWindow(), rect = timeline.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekTo(vw.start + ratio * Math.max(0.1, vw.end - vw.start));
+  });
+  timeline.addEventListener("pointerup", function () { state.isScrubbing = false; });
+  timeline.addEventListener("pointercancel", function () { state.isScrubbing = false; });
+  function ovPointer(e) {
+    if (!hasAudio() || state.duration <= 0) return;
+    if (e.type === "pointerdown") { e.preventDefault(); try { overview.setPointerCapture(e.pointerId); } catch (x) {} }
+    else if (e.buttons === 0 && e.pointerType === "mouse") return;
+    var rect = overview.getBoundingClientRect();
+    var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekTo(ratio * state.duration);
+  }
+  overview.addEventListener("pointerdown", ovPointer);
+  overview.addEventListener("pointermove", ovPointer);
+
+  function block(parent, leftPct, widthPct, bg, opts) {
+    opts = opts || {};
+    var d = document.createElement("div");
+    d.style.cssText = "position:absolute;left:" + leftPct + "%;width:" + widthPct + "%;top:" + (opts.top || 8) + "px;bottom:" + (opts.bottom || 8) +
+      "px;background:" + bg + ";opacity:" + (opts.opacity || 0.82) + ";border-radius:" + (opts.radius || 5) +
+      "px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 4px;pointer-events:none";
+    if (opts.text) {
+      var s = document.createElement("span");
+      s.textContent = opts.text;
+      s.style.cssText = "font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:600;color:#fff;white-space:nowrap";
+      d.appendChild(s);
+    }
+    if (opts.title) d.title = opts.title;
+    parent.appendChild(d);
+  }
+  function playhead(parent, pct) {
+    var p = document.createElement("div");
+    p.style.cssText = "position:absolute;left:" + pct + "%;top:0;bottom:0;width:2px;background:var(--playhead);pointer-events:none";
+    parent.appendChild(p);
+  }
+
+  function renderTimeline() {
+    var duration = state.duration > 0 ? state.duration : Math.max(0, ...state.cues.map(function (c) { return c.end; }));
+    timeline.innerHTML = "";
+    var vw = viewWindow(), viewSpan = Math.max(0.1, vw.end - vw.start);
+    $("zoomLabel").textContent = state.zoomMode === "all" ? "Zoom: toată piesa (vezi unde lipsesc marcaje)"
+      : "Zoom: fereastră " + formatShortTime(vw.start) + " – " + formatShortTime(vw.end);
+    if (duration > 0) {
+      state.cues.forEach(function (cue) {
+        if (cue.end < vw.start || cue.start > vw.end) return;
+        var vs = Math.max(cue.start, vw.start), ve = Math.min(cue.end, vw.end);
+        var b = btnFor(cue.code);
+        block(timeline, ((vs - vw.start) / viewSpan) * 100, Math.max(1.2, ((ve - vs) / viewSpan) * 100), styleColor(b ? b.style : "cadru"),
+          { text: cue.code, title: cue.code + " (" + formatShortTime(cue.start) + "–" + formatShortTime(cue.end) + ")" });
+      });
+      Object.keys(state.activeHolds).forEach(function (id) {
+        var hold = state.activeHolds[id];
+        var st = Math.max(0, hold.rawStart - reactionSec());
+        var en = Math.max(st + 0.15, state.currentTime);
+        if (en < vw.start || st > vw.end) return;
+        var vs = Math.max(st, vw.start), ve = Math.min(en, vw.end);
+        block(timeline, ((vs - vw.start) / viewSpan) * 100, Math.max(1.2, ((ve - vs) / viewSpan) * 100), "#ff7a59", { top: 5, bottom: 5, opacity: 0.92, text: hold.code });
+      });
+      if (state.currentTime >= vw.start && state.currentTime <= vw.end) playhead(timeline, ((state.currentTime - vw.start) / viewSpan) * 100);
+    }
+    var ticks = $("ticks");
+    ticks.innerHTML = "";
+    if (duration > 0) {
+      for (var i = 0; i <= 6; i++) { var s = document.createElement("span"); s.textContent = formatShortTime(vw.start + (viewSpan * i) / 6); ticks.appendChild(s); }
+    }
+    overview.innerHTML = "";
+    if (duration > 0) {
+      var prog = document.createElement("div");
+      prog.style.cssText = "position:absolute;left:0;width:" + (state.currentTime / duration) * 100 + "%;top:0;bottom:0;background:rgba(79,140,255,.25)";
+      overview.appendChild(prog);
+      state.cues.forEach(function (cue) {
+        var b = btnFor(cue.code);
+        block(overview, (cue.start / duration) * 100, Math.max(0.5, ((cue.end - cue.start) / duration) * 100), styleColor(b ? b.style : "cadru"),
+          { top: 4, bottom: 4, opacity: 0.75, radius: 2 });
+      });
+      if (state.zoomMode !== "all") {
+        var box = document.createElement("div");
+        box.style.cssText = "position:absolute;left:" + (vw.start / duration) * 100 + "%;width:" + (viewSpan / duration) * 100 +
+          "%;top:0;bottom:0;border:2px solid #fff;border-radius:3px;pointer-events:none;box-sizing:border-box";
+        overview.appendChild(box);
+      }
+      playhead(overview, (state.currentTime / duration) * 100);
+    }
+  }
+
+  // ---------- pads ----------
+  function renderPads() {
+    var pads = $("pads");
+    pads.style.display = state.editingButtons ? "none" : "grid";
+    $("editor").style.display = state.editingButtons ? "block" : "none";
+    $("btnEdit").textContent = state.editingButtons ? "Gata cu editarea" : "Editează butoanele";
+    pads.innerHTML = "";
+    state.buttons.forEach(function (btn) {
+      var held = !!state.activeHolds[btn.id];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pad" + (held ? " held" : "");
+      b.setAttribute("data-btn", btn.id);
+      var col = styleColor(btn.style);
+      b.innerHTML = '<div class="top"><span class="code" style="color:' + col + '"></span><span class="key"></span></div>' +
+        '<span class="lbl"></span><span class="st"></span>';
+      b.querySelector(".code").textContent = btn.code;
+      b.querySelector(".key").textContent = btn.keyHint ? "tasta " + btn.keyHint.toUpperCase() : "";
+      b.querySelector(".lbl").textContent = btn.label;
+      b.querySelector(".st").textContent = held ? "Înregistrează…" : btn.style;
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); startHold(btn); });
+      b.addEventListener("pointerup", function (e) { e.preventDefault(); endHold(btn.id); });
+      b.addEventListener("pointercancel", function () { endHold(btn.id); });
+      b.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") endHold(btn.id); });
+      pads.appendChild(b);
+    });
+    if (state.editingButtons) renderEditor();
+  }
+  $("btnEdit").addEventListener("click", function () { state.editingButtons = !state.editingButtons; renderPads(); });
+
+  function renderEditor() {
+    var ed = $("editor");
+    ed.innerHTML = '<p class="hint" style="margin-top:0">Poți schimba codul, numele, tasta sau culoarea fiecărui buton, sau poți adăuga unul nou mai jos. ' +
+      '<button class="small" id="btnResetButtons">Revino la butoanele standard</button></p>';
+    function row(btn) {
+      var r = document.createElement("div");
+      r.className = "editrow";
+      r.innerHTML = '<label class="fld" style="width:80px">Cod<input type="text" data-f="code"></label>' +
+        '<label class="fld" style="flex:1 1 170px">Nume buton<input type="text" data-f="label"></label>' +
+        '<label class="fld" style="width:64px">Tastă<input type="text" data-f="keyHint" maxlength="1"></label>' +
+        '<div class="seg" data-f="style"><button data-v="rapid">Rapid</button><button data-v="lent">Lent</button><button data-v="accent">Accent</button><button data-v="cadru">Cadru</button></div>' +
+        '<button class="small danger" data-del>Șterge</button>';
+      r.querySelector('[data-f=code]').value = btn.code;
+      r.querySelector('[data-f=label]').value = btn.label;
+      r.querySelector('[data-f=keyHint]').value = btn.keyHint || "";
+      Array.prototype.forEach.call(r.querySelectorAll('[data-f=style] button'), function (x) { x.classList.toggle("on", x.getAttribute("data-v") === btn.style); });
+      r.addEventListener("input", function (e) {
+        var f = e.target.getAttribute("data-f"); if (!f) return;
+        btn[f] = f === "keyHint" ? e.target.value.slice(0, 1).toLowerCase() : e.target.value;
+        save(); renderGuide();
+      });
+      r.querySelector('[data-f=style]').addEventListener("click", function (e) {
+        var x = e.target.closest("button"); if (!x) return;
+        btn.style = x.getAttribute("data-v"); save(); renderPads(); renderTimeline();
+      });
+      r.querySelector("[data-del]").addEventListener("click", function () {
+        state.buttons = state.buttons.filter(function (b) { return b.id !== btn.id; }); save(); renderPads();
+      });
+      return r;
+    }
+    state.buttons.forEach(function (btn) { ed.appendChild(row(btn)); });
+    var add = document.createElement("div");
+    add.className = "editrow";
+    add.style.borderColor = "var(--border2)";
+    add.innerHTML = '<label class="fld" style="width:80px">Cod nou<input type="text" id="nbCode" placeholder="ex. fl"></label>' +
+      '<label class="fld" style="flex:1 1 170px">Nume nou<input type="text" id="nbLabel" placeholder="ex. Flaut rapid"></label>' +
+      '<label class="fld" style="width:64px">Tastă<input type="text" id="nbKey" maxlength="1" placeholder="e"></label>' +
+      '<div class="seg" id="nbStyle"><button data-v="rapid" class="on">Rapid</button><button data-v="lent">Lent</button><button data-v="accent">Accent</button><button data-v="cadru">Cadru</button></div>' +
+      '<button class="small primary" id="nbAdd">Adaugă buton</button>';
+    ed.appendChild(add);
+    var newStyle = "rapid";
+    add.querySelector("#nbStyle").addEventListener("click", function (e) {
+      var x = e.target.closest("button"); if (!x) return; newStyle = x.getAttribute("data-v");
+      Array.prototype.forEach.call(add.querySelectorAll("#nbStyle button"), function (y) { y.classList.toggle("on", y === x); });
+    });
+    add.querySelector("#nbAdd").addEventListener("click", function () {
+      var c = $("nbCode").value.trim(), l = $("nbLabel").value.trim();
+      if (!c || !l) return;
+      state.buttons.push({ id: makeId(), code: c, label: l, style: newStyle, keyHint: $("nbKey").value.trim().slice(0, 1).toLowerCase() });
+      save(); renderPads();
+    });
+    $("btnResetButtons").addEventListener("click", function () {
+      state.buttons = JSON.parse(JSON.stringify(DEFAULT_BUTTONS)); save(); renderPads(); renderTimeline();
+    });
+  }
+
+  // ---------- export ----------
+  function exportText() {
+    var header = state.fileName ? "# " + state.fileName + " (compensare reacție: -" + state.reactionMs + " ms)\n"
+                                : "# Schiță montaj (compensare reacție: -" + state.reactionMs + " ms)\n";
+    if (state.cues.length === 0) return header + "# Ține apăsat pe instrumente în timp ce merge melodia ca să apară aici marcajele.";
+    var lines = state.cues.map(function (c) {
+      var base = formatShortTime(c.start) + "-" + formatShortTime(c.end);
+      return state.exportFormat === "compact" ? base + " " + c.code : base + " | " + c.code + " | " + c.label;
+    });
+    return header + lines.join("\n");
+  }
+  function renderExport() { $("export").value = exportText(); }
+
+  function flash(t) { $("msg").textContent = t; setTimeout(function () { if ($("msg").textContent === t) $("msg").textContent = ""; }, 2500); }
+  $("btnCopy").addEventListener("click", function () {
+    var txt = exportText();
+    var done = function () { flash("Copiat ✓"); };
+    var fallback = function () {
+      var ta = $("export"); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+      try { document.execCommand("copy") ? done() : flash("Selectează textul și copiază-l manual."); } catch (e) { flash("Selectează textul și copiază-l manual."); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+  });
+  $("btnDownload").addEventListener("click", function () {
+    var blob = new Blob([exportText() + "\n"], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cues.txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    flash("Descărcat cues.txt");
+  });
+
+  // import an existing cue sheet (compact lines, detailed "| code | label", or "# ts" tap format)
+  function importText(txt) {
+    var added = 0;
+    snapshot();
+    txt.split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line || line.charAt(0) === "#") return;
+      var m = line.match(/^(\d+(?::\d+)*(?:\.\d+)?)\s*-\s*(\d+(?::\d+)*(?:\.\d+)?)\s*\|?\s*([^\s|]+)\s*(?:\|\s*(.*))?$/);
+      if (!m) return;
+      var code = m[3];
+      var b = btnFor(code);
+      state.seq += 1;
+      state.cues.push({ id: makeId(), code: code, label: (m[4] && m[4].trim()) || (b ? b.label : code),
+        start: Number(parseTc(m[1]).toFixed(2)), end: Number(parseTc(m[2]).toFixed(2)), seq: state.seq });
+      added++;
+    });
+    state.cues.sort(function (a, b) { return a.start - b.start; });
+    save(); renderGuide(); renderTimeline();
+    flash(added + " marcaje importate");
+  }
+  $("importFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function () { importText(String(r.result)); }; r.readAsText(f);
+    e.target.value = "";
+  });
+
+  function undo() {
+    if (!state.undoStack.length) {
+      // no history: remove the most recently added cue
+      if (!state.cues.length) return;
+      var last = state.cues.reduce(function (a, b) { return (b.seq || 0) > (a.seq || 0) ? b : a; });
+      state.cues = state.cues.filter(function (c) { return c.id !== last.id; });
+    } else {
+      state.cues = JSON.parse(state.undoStack.pop());
+    }
+    save(); renderGuide(); renderTimeline();
+  }
+  $("btnUndo").addEventListener("click", undo);
+  $("btnClear").addEventListener("click", function () {
+    if (!state.cues.length) return;
+    if (!confirm("Ștergi toate marcajele?")) return;
+    snapshot(); state.cues = []; save(); renderGuide(); renderTimeline();
+  });
+
+  function renderGuide() {
+    $("guideHead").textContent = "3. Ghidul înregistrat (" + state.cues.length + " marcaje)";
+    $("btnUndo").disabled = state.cues.length === 0 && state.undoStack.length === 0;
+    $("btnClear").disabled = state.cues.length === 0;
+    renderExport();
+    var tbl = $("cueTable"), tb = tbl.querySelector("tbody");
+    tb.innerHTML = "";
+    tbl.style.display = state.cues.length ? "" : "none";
+    state.cues.forEach(function (cue) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td class="mono"></td><td class="mono"></td><td></td><td class="act"><button class="small" data-a="listen">Ascultă</button> <button class="small danger" data-a="del">Șterge</button></td>';
+      tr.children[0].textContent = formatShortTime(cue.start) + " – " + formatShortTime(cue.end);
+      tr.children[1].textContent = cue.code;
+      tr.children[2].textContent = cue.label;
+      tr.querySelector('[data-a=listen]').addEventListener("click", function () { seekTo(cue.start); });
+      tr.querySelector('[data-a=del]').addEventListener("click", function () {
+        snapshot(); state.cues = state.cues.filter(function (c) { return c.id !== cue.id; }); save(); renderGuide(); renderTimeline();
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderControls() {
+    var has = hasAudio();
+    $("btnLoad").textContent = state.fileName ? "Schimbă melodia" : "Încarcă melodie (MP3 / M4A / WAV)";
+    ["btnRestart", "btnBack", "btnFwd"].forEach(function (id) { $(id).disabled = !has; });
+    $("btnPlay").disabled = !has || !audio.paused;
+    $("btnStop").disabled = !has || audio.paused;
+    var st = $("status");
+    st.textContent = !audio.paused && has ? "Redare activă" : has ? "Oprit" : "Fără melodie";
+    st.classList.toggle("on", has && !audio.paused);
+  }
+  function renderTime() {
+    $("cur").textContent = formatTime(state.currentTime);
+    $("dur").textContent = formatTime(state.duration);
+  }
+  function renderHint() {
+    $("fileHint").textContent = state.fileName && hasAudio()
+      ? "Fișier încărcat: " + state.fileName + ". Trage de oricare dintre cele două bare ca să muți melodia exact unde vrei. Compensarea de " + (state.reactionMs || 0) + " ms mută automat fiecare marcaj puțin înapoi."
+      : (state.fileName ? "Ultimul fișier folosit: " + state.fileName + " (marcajele sunt păstrate). Încarcă din nou melodia ca s-o asculți. " : "") +
+        "Încarcă un fișier audio de pe calculator sau telefon. Pe calculator poți folosi și tastele Space (play/stop) și săgețile stânga/dreapta (±3s).";
+  }
+  function renderAll() { renderControls(); renderTime(); renderHint(); renderPads(); renderGuide(); renderTimeline(); }
+
+  load();
+  $("reaction").value = state.reactionMs;
+  Array.prototype.forEach.call($("fmtSeg").querySelectorAll("button"), function (x) { x.classList.toggle("on", x.getAttribute("data-v") === state.exportFormat); });
+  renderAll();
+
+  // expose for automated tests
+  window.__marcator = { state: state, exportText: exportText, importText: importText, startHold: startHold, endHold: endHold, undo: undo, formatShortTime: formatShortTime };
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (e) { console.warn("SW", e); });
+  });
+}
+<\/script>
+</body>
+</html>
